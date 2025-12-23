@@ -33,11 +33,11 @@ class PatientHomePage extends StatelessWidget {
                       context,
                     ).colorScheme.primary.withValues(alpha: 0.5),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 22),
                   Text(
                     'No hay medicamentos registrados',
                     style: TextStyle(
-                      fontSize: 20,
+                      fontSize: 18,
                       color: Theme.of(
                         context,
                       ).colorScheme.onSurface.withValues(alpha: 0.7),
