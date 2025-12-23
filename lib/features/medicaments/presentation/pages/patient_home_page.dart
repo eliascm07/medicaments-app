@@ -1,155 +1,169 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'take_medicine_page.dart';
 import 'add_medicine_page.dart';
-import '../../domain/entities/medicine.dart';
+import '../providers/medicine_provider.dart';
 
-
-class PatientHomePage extends StatefulWidget {
+class PatientHomePage extends StatelessWidget {
   const PatientHomePage({super.key});
 
   @override
-  State<PatientHomePage> createState() => _PatientHomePageState();
-}
-
-class _PatientHomePageState extends State<PatientHomePage> {
-  @override
   Widget build(BuildContext context) {
-    // Datos mockeados (MVP)
-    final List<Medicine> medicines = [
-      Medicine(
-        name: 'Paracetamol',
-        dose: '500 mg',
-        time: '08:00 AM',
-      ),
-      Medicine(
-        name: 'Losartán',
-        dose: '50 mg',
-        time: '12:00 PM',
-      ),
-      Medicine(
-        name: 'Atorvastatina',
-        dose: '20 mg',
-        time: '08:00 PM',
-      ),
-    ];
-
     return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Mis medicamentos de hoy',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-          ),
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 8),
+      body: Consumer<MedicineProvider>(
+        builder: (context, medicineProvider, child) {
+          final medicines = medicineProvider.todayMedicines;
 
-            // Lista de medicamentos
-            Expanded(
-              child: ListView.builder(
-                itemCount: medicines.length,
-                itemBuilder: (context, index) {
-                  final medicine = medicines[index];
-
-                  return Card(
-                    elevation: 3,
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+          if (medicines.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    Icons.medical_services_outlined,
+                    size: 100,
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primary.withValues(alpha: 0.5),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    'No hay medicamentos registrados',
+                    style: TextStyle(
+                      fontSize: 20,
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.7),
                     ),
-                    // color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          // Info medicamento
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Presiona + para agregar uno',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.onSurface.withValues(alpha: 0.5),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }
+
+          return Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 8),
+
+                // Lista de medicamentos
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: medicines.length,
+                    itemBuilder: (context, index) {
+                      final medicine = medicines[index];
+
+                      return Card(
+                        elevation: 3,
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text(
-                                medicine.name,
-                                style: const TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.w600,
+                              // Info medicamento
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      medicine.name,
+                                      style: const TextStyle(
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Dosis: ${medicine.dose}',
+                                      style: const TextStyle(fontSize: 18),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Hora: ${medicine.time}',
+                                      style: const TextStyle(fontSize: 18),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Frecuencia: ${medicine.frequency}',
+                                      style: const TextStyle(fontSize: 16),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      'Estado: ${medicine.taken ? "Tomado" : "Pendiente"}',
+                                      style: TextStyle(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.w600,
+                                        color: medicine.taken
+                                            ? Colors.green
+                                            : Colors.orange,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Hora: ${medicine.time}',
-                                style: const TextStyle(fontSize: 20),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Estado: ${medicine.taken? "Tomado" : "Pendiente"}',
-                                style: TextStyle(
-                                  fontSize: 20,
-                                  color: medicine.taken
-                                      ? Colors.green
-                                      : Colors.red,
+
+                              // Botón tomar medicamento
+                              ElevatedButton(
+                                onPressed: medicine.taken
+                                    ? null
+                                    : () async {
+                                        await Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => TakeMedicinePage(
+                                              medicine: medicine,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                child: Text(
+                                  medicine.taken ? 'Tomado' : 'Tomar',
+                                  style: const TextStyle(fontSize: 18),
                                 ),
                               ),
                             ],
                           ),
-
-                          // Botón tomar medicamento
-                          ElevatedButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => TakeMedicinePage(
-                                    medicineName: medicine.name,
-                                    dose: medicine.dose,
-                                    scheduledTime: medicine.time,
-                                  ),
-                                ),
-                              );
-                            },
-                            child: const Text('Tomar', style: TextStyle(fontSize: 20)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
 
       // Botón flotante: Agregar medicamento
       floatingActionButton: FloatingActionButton.extended(
-        /* onPressed: () {
+        onPressed: () {
           Navigator.push(
             context,
-            MaterialPageRoute(
-              builder: (_) => const AddMedicinePage(),
-            ),
+            MaterialPageRoute(builder: (_) => const AddMedicinePage()),
           );
-        }, */
-
-        onPressed: () async {
-          final newMedicine = await Navigator.push<Medicine>(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const AddMedicinePage(),
-            ),
-          );
-
-          if (newMedicine != null) {
-            setState(() {
-              medicines.add(newMedicine);
-            });
-          }
         },
         label: const Text('Agregar medicamento'),
         icon: const Icon(Icons.add),
