@@ -1,6 +1,6 @@
-# medicaments_app
+# medicaments_app: Mobile app for medicaments management
 
-A new Flutter project.
+Mobile app for medicaments management in development.
 
 ## Getting Started
 
